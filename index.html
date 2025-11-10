@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión - Óptica</title>
+
+    <style>
+        /* ============================================
+           RESET Y VARIABLES CSS
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ============================================
+           CONTENEDOR PRINCIPAL
+           ============================================ */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        .header {
+            background: var(--white);
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .header-title h1 {
+            color: var(--dark);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .header-title p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ============================================
+           ESTADÍSTICAS (CARDS)
+           ============================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            animation: slideUp 0.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card:hover::before {
+            width: 100%;
+            opacity: 0.1;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon.blue { background: rgba(37, 99, 235, 0.1); color: var(--primary); }
+        .stat-icon.green { background: rgba(16, 185, 129, 0.1); color: var(--secondary); }
+        .stat-icon.orange { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+        .stat-icon.red { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .stat-change {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-change.positive {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+
+        .stat-change.negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* ============================================
+           GRID PRINCIPAL (2 COLUMNAS)
+           ============================================ */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* ============================================
+           TARJETAS DE PRODUCTOS
+           ============================================ */
+        .products-section {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            animation: slideRight 0.5s ease-out;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .section-header h2 {
+            color: var(--dark);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--light);
+            padding: 8px 15px;
+            border-radius: 8px;
+            gap: 10px;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 200px;
+            font-size: 14px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .product-card:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+            background: var(--white);
+        }
+
+        .product-card:hover::after {
+            left: 100%;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .product-info h3 {
+            color: var(--dark);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .product-price {
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .product-stock {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .stock-badge.high {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+
+        .stock-badge.low {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* ============================================
+           PANEL LATERAL (ACCIONES RÁPIDAS)
+           ============================================ */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .quick-actions {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            animation: slideLeft 0.5s ease-out;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 2px solid var(--light);
+            border-radius: 10px;
+            background: var(--white);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .action-btn:last-child {
+            margin-bottom: 0;
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.05);
+            transform: translateX(5px);
+        }
+
+        .action-btn .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        /* ============================================
+           ALERTAS
+           ============================================ */
+        .alerts-section {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .alert-item {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: pulse 2s infinite;
+        }
+
+        .alert-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .alert-item.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert-item.danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-icon {
+            font-size: 20px;
+        }
+
+        .alert-text {
+            flex: 1;
+            font-size: 14px;
+            color: var(--dark);
+        }
+
+        /* ============================================
+           MODAL
+           ============================================ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s ease-out;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: var(--dark);
+            font-size: 20px;
+        }
+
+        .close-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--light);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: var(--danger);
+            color: var(--white);
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--light);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* ============================================
+           ANIMACIONES
+           ============================================ */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideRight {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideLeft {
+            from {
+                transform: translateX(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box input {
+                width: 150px;
+            }
+        }
+
+        /* ============================================
+           TOAST NOTIFICATIONS
+           ============================================ */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--white);
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 2000;
+            animation: slideUp 0.3s ease-out;
+            max-width: 350px;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast-text {
+            flex: 1;
+            font-size: 14px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- ============================================
+         CONTENEDOR PRINCIPAL
+         ============================================ -->
+    <div class="container">
+
+        <!-- ============================================
+             HEADER
+             ============================================ -->
+        <header class="header">
+            <div class="logo-section">
+                <div class="logo">👓</div>
+                <div class="header-title">
+                    <h1>Óptica Vision</h1>
+                    <p>Sistema de Gestión Empresarial</p>
+                </div>
+            </div>
+            <div class="user-section">
+                <div class="user-avatar">AD</div>
+                <button class="btn btn-primary" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <!-- ============================================
+             ESTADÍSTICAS
+             ============================================ -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">💰</div>
+                <div class="stat-value" id="ventasHoy">S/ 0</div>
+                <div class="stat-label">Ventas Hoy</div>
+                <span class="stat-change positive">↑ 12.5%</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">📦</div>
+                <div class="stat-value" id="productos">0</div>
+                <div class="stat-label">Productos en Stock</div>
+                <span class="stat-change positive">↑ 5.2%</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">👥</div>
+                <div class="stat-value" id="clientes">0</div>
+                <div class="stat-label">Clientes Activos</div>
+                <span class="stat-change positive">↑ 8.1%</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">⚠️</div>
+                <div class="stat-value" id="alertas">0</div>
+                <div class="stat-label">Alertas de Stock</div>
+                <span class="stat-change negative">↓ 2.3%</span>
+            </div>
+        </section>
+
+        <!-- ============================================
+             GRID PRINCIPAL
+             ============================================ -->
+        <div class="main-grid">
+
+            <!-- ============================================
+                 SECCIÓN DE PRODUCTOS
+                 ============================================ -->
+            <section class="products-section">
+                <div class="section-header">
+                    <h2>🛍️ Productos Destacados</h2>
+                    <div class="search-box">
+                        <span>🔍</span>
+                        <input type="text" placeholder="Buscar productos..." id="searchInput" oninput="buscarProductos()">
+                    </div>
+                </div>
+
+                <div class="products-grid" id="productsGrid">
+                    <!-- Los productos se cargan dinámicamente con JavaScript -->
+                </div>
+            </section>
+
+            <!-- ============================================
+                 SIDEBAR (ACCIONES Y ALERTAS)
+                 ============================================ -->
+            <aside class="sidebar">
+
+                <!-- Acciones Rápidas -->
+                <div class="quick-actions">
+                    <div class="section-header">
+                        <h2>⚡ Acciones Rápidas</h2>
+                    </div>
+
+                    <button class="action-btn" onclick="abrirModal('nuevaVenta')">
+                        <div class="icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">🛒</div>
+                        <span>Nueva Venta</span>
+                    </button>
+
+                    <button class="action-btn" onclick="abrirModal('nuevoProducto')">
+                        <div class="icon" style="background: rgba(16, 185, 129, 0.1); color: var(--secondary);">📦</div>
+                        <span>Agregar Producto</span>
+                    </button>
+
+                    <button class="action-btn" onclick="abrirCaja()">
+                        <div class="icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">💰</div>
+                        <span>Abrir Caja</span>
+                    </button>
+
+                    <button class="action-btn" onclick="verReportes()">
+                        <div class="icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">📊</div>
+                        <span>Ver Reportes</span>
+                    </button>
+
+                    <button class="action-btn" onclick="gestionarInventario()">
+                        <div class="icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">📋</div>
+                        <span>Gestionar Inventario</span>
+                    </button>
+                </div>
+
+                <!-- Alertas -->
+                <div class="alerts-section">
+                    <div class="section-header">
+                        <h2>🔔 Alertas</h2>
+                    </div>
+
+                    <div id="alertasContainer">
+                        <!-- Las alertas se cargan dinámicamente -->
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+
+    </div>
+
+    <!-- ============================================
+         MODAL (FORMULARIOS)
+         ============================================ -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Título del Modal</h3>
+                <button class="close-btn" onclick="cerrarModal()">✕</button>
+            </div>
+            <div id="modalBody">
+                <!-- El contenido se carga dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         JAVASCRIPT - FUNCIONALIDAD INTERACTIVA
+         ============================================ -->
+    <script>
+        // ============================================
+        // DATOS DE EJEMPLO (Simulación de base de datos)
+        // ============================================
+        let productos = [
+            { id: 1, nombre: 'Lentes Ray-Ban Aviator', precio: 450, stock: 25, categoria: 'Lentes', emoji: '🕶️' },
+            { id: 2, nombre: 'Montura Oakley Sport', precio: 380, stock: 15, categoria: 'Monturas', emoji: '👓' },
+            { id: 3, nombre: 'Lentes Progresivos', precio: 650, stock: 8, categoria: 'Lentes', emoji: '🔬' },
+            { id: 4, nombre: 'Gafas de Sol Polarizadas', precio: 320, stock: 30, categoria: 'Lentes', emoji: '😎' },
+            { id: 5, nombre: 'Montura Infantil', precio: 180, stock: 3, categoria: 'Monturas', emoji: '👶' },
+            { id: 6, nombre: 'Lentes Blue Light', precio: 280, stock: 20, categoria: 'Lentes', emoji: '💻' },
+            { id: 7, nombre: 'Kit de Limpieza', precio: 45, stock: 50, categoria: 'Accesorios', emoji: '🧼' },
+            { id: 8, nombre: 'Estuche Premium', precio: 65, stock: 35, categoria: 'Accesorios', emoji: '👜' }
+        ];
+
+        let ventas = [];
+        let alertasBajoStock = [];
+
+        // ============================================
+        // INICIALIZACIÓN
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarProductos();
+            actualizarEstadisticas();
+            cargarAlertas();
+            mostrarToast('¡Bienvenido al Sistema de Gestión Óptica!', 'success');
+        });
+
+        // ============================================
+        // CARGAR PRODUCTOS EN EL GRID
+        // ============================================
+        function cargarProductos(filtro = '') {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            const productosFiltrados = productos.filter(p =>
+                p.nombre.toLowerCase().includes(filtro.toLowerCase())
+            );
+
+            productosFiltrados.forEach(producto => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.onclick = () => verDetalleProducto(producto.id);
+
+                const stockClass = producto.stock < 10 ? 'low' : 'high';
+
+                card.innerHTML = `
+                    <div class="product-image">${producto.emoji}</div>
+                    <div class="product-info">
+                        <h3>${producto.nombre}</h3>
+                        <div class="product-price">S/ ${producto.precio.toFixed(2)}</div>
+                        <div class="product-stock">
+                            Stock: <span class="stock-badge ${stockClass}">${producto.stock} unid.</span>
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // ============================================
+        // BUSCAR PRODUCTOS
+        // ============================================
+        function buscarProductos() {
+            const input = document.getElementById('searchInput');
+            cargarProductos(input.value);
+        }
+
+        // ============================================
+        // ACTUALIZAR ESTADÍSTICAS
+        // ============================================
+        function actualizarEstadisticas() {
+            // Calcular ventas del día (simulado)
+            const ventasHoy = ventas.reduce((sum, v) => sum + v.total, 0);
+            document.getElementById('ventasHoy').textContent = `S/ ${ventasHoy.toFixed(2)}`;
+
+            // Total de productos
+            const totalProductos = productos.reduce((sum, p) => sum + p.stock, 0);
+            document.getElementById('productos').textContent = totalProductos;
+
+            // Clientes activos (simulado)
+            document.getElementById('clientes').textContent = '142';
+
+            // Alertas de stock bajo
+            alertasBajoStock = productos.filter(p => p.stock < 10);
+            document.getElementById('alertas').textContent = alertasBajoStock.length;
+        }
+
+        // ============================================
+        // CARGAR ALERTAS
+        // ============================================
+        function cargarAlertas() {
+            const container = document.getElementById('alertasContainer');
+            container.innerHTML = '';
+
+            if (alertasBajoStock.length === 0) {
+                alertasBajoStock = productos.filter(p => p.stock < 10);
+            }
+
+            if (alertasBajoStock.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--gray);">No hay alertas pendientes</p>';
+                return;
+            }
+
+            alertasBajoStock.forEach(producto => {
+                const alert = document.createElement('div');
+                alert.className = producto.stock < 5 ? 'alert-item danger' : 'alert-item warning';
+                alert.innerHTML = `
+                    <span class="alert-icon">${producto.emoji}</span>
+                    <div class="alert-text">
+                        <strong>${producto.nombre}</strong><br>
+                        Stock bajo: ${producto.stock} unidades
+                    </div>
+                `;
+                container.appendChild(alert);
+            });
+        }
+
+        // ============================================
+        // MODAL - ABRIR Y CERRAR
+        // ============================================
+        function abrirModal(tipo) {
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+
+            let contenido = '';
+
+            switch(tipo) {
+                case 'nuevaVenta':
+                    title.textContent = '🛒 Nueva Venta';
+                    contenido = `
+                        <form onsubmit="procesarVenta(event)">
+                            <div class="form-group">
+                                <label>Producto</label>
+                                <select id="productoVenta" required>
+                                    <option value="">Seleccionar producto...</option>
+                                    ${productos.map(p => `<option value="${p.id}">${p.nombre} - S/ ${p.precio}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Cantidad</label>
+                                <input type="number" id="cantidadVenta" min="1" value="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Cliente</label>
+                                <input type="text" id="clienteVenta" placeholder="Nombre del cliente" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Procesar Venta</button>
+                        </form>
+                    `;
+                    break;
+
+                case 'nuevoProducto':
+                    title.textContent = '📦 Agregar Producto';
+                    contenido = `
+                        <form onsubmit="agregarProducto(event)">
+                            <div class="form-group">
+                                <label>Nombre del Producto</label>
+                                <input type="text" id="nombreProducto" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Precio (S/)</label>
+                                <input type="number" id="precioProducto" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Stock Inicial</label>
+                                <input type="number" id="stockProducto" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Categoría</label>
+                                <select id="categoriaProducto" required>
+                                    <option value="Lentes">Lentes</option>
+                                    <option value="Monturas">Monturas</option>
+                                    <option value="Accesorios">Accesorios</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Agregar Producto</button>
+                        </form>
+                    `;
+                    break;
+            }
+
+            body.innerHTML = contenido;
+            modal.classList.add('active');
+        }
+
+        function cerrarModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                cerrarModal();
+            }
+        });
+
+        // ============================================
+        // PROCESAR VENTA
+        // ============================================
+        function procesarVenta(event) {
+            event.preventDefault();
+
+            const productoId = parseInt(document.getElementById('productoVenta').value);
+            const cantidad = parseInt(document.getElementById('cantidadVenta').value);
+            const cliente = document.getElementById('clienteVenta').value;
+
+            const producto = productos.find(p => p.id === productoId);
+
+            if (!producto) {
+                mostrarToast('Producto no encontrado', 'error');
+                return;
+            }
+
+            if (producto.stock < cantidad) {
+                mostrarToast('Stock insuficiente', 'error');
+                return;
+            }
+
+            // Reducir stock
+            producto.stock -= cantidad;
+
+            // Registrar venta
+            const venta = {
+                id: ventas.length + 1,
+                producto: producto.nombre,
+                cantidad: cantidad,
+                precio_unitario: producto.precio,
+                total: producto.precio * cantidad,
+                cliente: cliente,
+                fecha: new Date().toISOString()
+            };
+            ventas.push(venta);
+
+            // Actualizar interfaz
+            cargarProductos();
+            actualizarEstadisticas();
+            cargarAlertas();
+
+            cerrarModal();
+            mostrarToast(`Venta registrada: ${cantidad}x ${producto.nombre} - S/ ${venta.total.toFixed(2)}`, 'success');
+        }
+
+        // ============================================
+        // AGREGAR PRODUCTO
+        // ============================================
+        function agregarProducto(event) {
+            event.preventDefault();
+
+            const nombre = document.getElementById('nombreProducto').value;
+            const precio = parseFloat(document.getElementById('precioProducto').value);
+            const stock = parseInt(document.getElementById('stockProducto').value);
+            const categoria = document.getElementById('categoriaProducto').value;
+
+            const emojis = {
+                'Lentes': '🕶️',
+                'Monturas': '👓',
+                'Accesorios': '🎁'
+            };
+
+            const nuevoProducto = {
+                id: productos.length + 1,
+                nombre: nombre,
+                precio: precio,
+                stock: stock,
+                categoria: categoria,
+                emoji: emojis[categoria] || '📦'
+            };
+
+            productos.push(nuevoProducto);
+
+            cargarProductos();
+            actualizarEstadisticas();
+            cargarAlertas();
+
+            cerrarModal();
+            mostrarToast(`Producto agregado: ${nombre}`, 'success');
+        }
+
+        // ============================================
+        // VER DETALLE DE PRODUCTO
+        // ============================================
+        function verDetalleProducto(id) {
+            const producto = productos.find(p => p.id === id);
+            if (!producto) return;
+
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+
+            title.textContent = `${producto.emoji} ${producto.nombre}`;
+            body.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 80px; margin-bottom: 20px;">${producto.emoji}</div>
+                    <h2 style="color: var(--dark); margin-bottom: 10px;">${producto.nombre}</h2>
+                    <div style="font-size: 32px; color: var(--primary); font-weight: 700; margin-bottom: 15px;">
+                        S/ ${producto.precio.toFixed(2)}
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <span class="stock-badge ${producto.stock < 10 ? 'low' : 'high'}">
+                            Stock: ${producto.stock} unidades
+                        </span>
+                    </div>
+                    <div style="padding: 15px; background: var(--light); border-radius: 10px; margin-bottom: 20px;">
+                        <p style="color: var(--gray); font-size: 14px; margin: 0;">Categoría: ${producto.categoria}</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="venderProducto(${producto.id})" style="width: 100%;">
+                        🛒 Vender Producto
+                    </button>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        // ============================================
+        // VENDER PRODUCTO (DESDE DETALLE)
+        // ============================================
+        function venderProducto(id) {
+            cerrarModal();
+            setTimeout(() => {
+                abrirModal('nuevaVenta');
+                document.getElementById('productoVenta').value = id;
+            }, 300);
+        }
+
+        // ============================================
+        // OTRAS ACCIONES
+        // ============================================
+        function abrirCaja() {
+            mostrarToast('Abriendo módulo de Caja...', 'success');
+            setTimeout(() => {
+                alert('🏦 Módulo de Caja y Tesorería\n\nFuncionalidad en desarrollo...');
+            }, 500);
+        }
+
+        function verReportes() {
+            mostrarToast('Cargando reportes...', 'success');
+            setTimeout(() => {
+                const ventasTotal = ventas.reduce((sum, v) => sum + v.total, 0);
+                alert(`📊 REPORTES DEL SISTEMA\n\n` +
+                      `Ventas totales: S/ ${ventasTotal.toFixed(2)}\n` +
+                      `Número de ventas: ${ventas.length}\n` +
+                      `Productos en stock: ${productos.reduce((sum, p) => sum + p.stock, 0)}\n` +
+                      `Alertas pendientes: ${alertasBajoStock.length}`);
+            }, 500);
+        }
+
+        function gestionarInventario() {
+            mostrarToast('Abriendo gestión de inventario...', 'success');
+            setTimeout(() => {
+                alert('📋 Gestión de Inventario\n\nFuncionalidad en desarrollo...');
+            }, 500);
+        }
+
+        function logout() {
+            if (confirm('¿Está seguro que desea cerrar sesión?')) {
+                mostrarToast('Cerrando sesión...', 'success');
+                setTimeout(() => {
+                    alert('👋 Sesión cerrada. ¡Hasta pronto!');
+                    location.reload();
+                }, 1000);
+            }
+        }
+
+        // ============================================
+        // SISTEMA DE NOTIFICACIONES TOAST
+        // ============================================
+        function mostrarToast(mensaje, tipo = 'success') {
+            // Eliminar toast anterior si existe
+            const toastAnterior = document.querySelector('.toast');
+            if (toastAnterior) {
+                toastAnterior.remove();
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo}`;
+
+            const icon = tipo === 'success' ? '✅' : '❌';
+
+            toast.innerHTML = `
+                <span class="toast-icon">${icon}</span>
+                <div class="toast-text">${mensaje}</div>
+            `;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideDown 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ============================================
+        // SIMULACIÓN DE DATOS EN TIEMPO REAL
+        // ============================================
+        setInterval(() => {
+            // Actualizar ventas del día con efecto de contador
+            const ventasElement = document.getElementById('ventasHoy');
+            const ventasActual = parseFloat(ventasElement.textContent.replace('S/ ', ''));
+            const incremento = Math.random() * 50;
+            ventasElement.textContent = `S/ ${(ventasActual + incremento).toFixed(2)}`;
+        }, 5000);
+
+    </script>
+</body>
+</html>

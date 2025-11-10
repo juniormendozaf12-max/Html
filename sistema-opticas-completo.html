@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Gestión de Ópticas - ABJ Comercial DEMO</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+    --primary: #4a90e2; --primary-dark: #357abd; --secondary: #5cb85c; --warning: #f0ad4e;
+    --danger: #d9534f; --dark: #2c3e50; --gray: #7f8c8d; --light: #ecf0f1; --white: #fff;
+    --border: #bdc3c7; --shadow: 0 2px 8px rgba(0,0,0,0.1); --shadow-lg: 0 4px 16px rgba(0,0,0,0.15);
+}
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--light); }
+.window { max-width: 1400px; margin: 10px auto; background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-lg); }
+.title-bar { background: linear-gradient(to bottom, #f5f5f5, #e8e8e8); padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; border-radius: 8px 8px 0 0; }
+.title-bar h1 { font-size: 14px; color: var(--dark); font-weight: 600; }
+.window-controls { display: flex; gap: 6px; }
+.window-controls span { width: 16px; height: 16px; border-radius: 3px; border: 1px solid #999; display: inline-block; cursor: pointer; }
+.window-controls .minimize { background: #ffd700; }
+.window-controls .maximize { background: #7fff00; }
+.window-controls .close { background: #ff6b6b; }
+.menu-bar { background: #f8f9fa; border-bottom: 1px solid var(--border); display: flex; }
+.menu-item { padding: 8px 20px; cursor: pointer; border-right: 1px solid var(--border); font-size: 13px; transition: all 0.2s; color: var(--dark); }
+.menu-item:hover { background: #e9ecef; }
+.menu-item.active { background: var(--primary); color: var(--white); font-weight: 600; }
+.toolbar { background: #fafbfc; padding: 15px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; }
+.tool-btn { background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 12px 8px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tool-btn:hover { background: #f0f0f0; transform: translateY(-2px); box-shadow: var(--shadow); }
+.tool-btn .icon { font-size: 28px; }
+.tool-btn .label { font-size: 11px; text-align: center; color: var(--dark); line-height: 1.2; }
+.content { padding: 20px; }
+.tabs { display: flex; gap: 5px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+.tab { padding: 10px 20px; cursor: pointer; border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; transition: all 0.2s; }
+.tab:hover { background: var(--light); }
+.tab.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+.panel { background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 20px; margin-bottom: 20px; }
+.panel-header { background: linear-gradient(to right, #5a6268, #343a40); color: var(--white); padding: 10px 15px; margin: -20px -20px 20px -20px; border-radius: 6px 6px 0 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+.form-group { display: flex; flex-direction: column; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--dark); margin-bottom: 5px; }
+.form-group input, .form-group select, .form-group textarea { padding: 8px 12px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; transition: border-color 0.2s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1); }
+.btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.btn-primary { background: var(--primary); color: var(--white); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-success { background: var(--secondary); color: var(--white); }
+.btn-success:hover { background: #449d44; }
+.btn-warning { background: var(--warning); color: var(--white); }
+.btn-danger { background: var(--danger); color: var(--white); }
+.btn-danger:hover { background: #c9302c; }
+.side-panel { background: #f8f9fa; border: 1px solid var(--border); border-radius: 6px; padding: 15px; }
+.side-panel-section { margin-bottom: 20px; }
+.side-panel-section h4 { font-size: 12px; font-weight: 600; color: var(--gray); margin-bottom: 10px; text-transform: uppercase; }
+.option-btn { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--white); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; }
+.option-btn:hover { background: var(--light); }
+.option-btn.active { background: var(--secondary); color: var(--white); border-color: var(--secondary); }
+.badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.badge-success { background: #d4edda; color: #155724; }
+.badge-danger { background: #f8d7da; color: #721c24; }
+.table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+.table th, .table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+.table th { background: var(--light); font-weight: 600; color: var(--dark); }
+.table tbody tr:hover { background: #f8f9fa; }
+.total-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: var(--white); padding: 20px; border-radius: 8px; text-align: center; margin-top: 20px; }
+.total-box .label { font-size: 14px; opacity: 0.9; margin-bottom: 5px; }
+.total-box .value { font-size: 36px; font-weight: 700; }
+.status-bar { background: #2c3e50; color: var(--white); padding: 8px 15px; font-size: 11px; display: flex; justify-content: space-between; border-radius: 0 0 8px 8px; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+.modal.show { display: flex; }
+.modal-content { background: var(--white); border-radius: 8px; padding: 0; max-width: 800px; width: 90%; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+.modal-header { background: var(--primary); color: var(--white); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-radius: 8px 8px 0 0; }
+.modal-body { padding: 20px; }
+.modal-close { background: var(--white); color: var(--primary); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+@keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.product-card { background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 15px; transition: all 0.2s; cursor: pointer; }
+.product-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; margin-top: 15px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+.stat-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+.stat-icon { font-size: 32px; margin-bottom: 10px; }
+.stat-value { font-size: 28px; font-weight: 700; color: var(--primary); margin-bottom: 5px; }
+.stat-label { font-size: 13px; color: var(--gray); }
+.checkbox { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.search-btn { background: var(--primary); color: var(--white); padding: 8px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.search-btn:hover { background: var(--primary-dark); }
+</style>
+</head>
+<body>
+
+<!-- VENTANA PRINCIPAL -->
+<div class="window">
+    <!-- BARRA DE TÍTULO -->
+    <div class="title-bar">
+        <h1>Sistema de Gestión de Ópticas ABJ Comercial - DEMO</h1>
+        <div class="window-controls">
+            <span class="minimize"></span>
+            <span class="maximize"></span>
+            <span class="close" onclick="if(confirm('¿Salir del sistema?')) alert('Sistema cerrado')"></span>
+        </div>
+    </div>
+
+    <!-- MENÚ SUPERIOR -->
+    <div class="menu-bar">
+        <div class="menu-item active" onclick="cambiarMenu('gestion')">Gestión</div>
+        <div class="menu-item" onclick="cambiarMenu('mantenimiento')">Mantenimiento</div>
+        <div class="menu-item" onclick="cambiarMenu('compras')">Compras</div>
+        <div class="menu-item" onclick="cambiarMenu('almacen')">Almacén</div>
+        <div class="menu-item" onclick="cambiarMenu('tesoreria')">Tesorería</div>
+        <div class="menu-item" onclick="cambiarMenu('reportes')">Reportes</div>
+        <div class="menu-item" onclick="cambiarMenu('herramientas')">Herramientas</div>
+        <div class="menu-item" onclick="cambiarMenu('configuracion')">Configuración</div>
+    </div>
+
+    <!-- TOOLBAR CON ICONOS -->
+    <div class="toolbar" id="toolbar">
+        <!-- Se carga dinámicamente según el menú activo -->
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="content" id="mainContent">
+        <!-- Se carga dinámicamente -->
+    </div>
+
+    <!-- BARRA DE ESTADO -->
+    <div class="status-bar">
+        <span>USUARIO: <strong id="usuarioActual">JONATHAN SEMINARIO</strong></span>
+        <span>CAJA: <strong>CAJA CHICA</strong></span>
+        <span>ALMACÉN: <strong>ALMACÉN PRINCIPAL</strong></span>
+        <span>ESTABLECIMIENTO: <strong>AV. GUARDIA CIVIL 554 - SAN ISIDRO</strong></span>
+        <span>FECHA: <strong id="fechaActual"></strong></span>
+    </div>
+</div>
+
+<!-- MODAL BUSCAR CLIENTE -->
+<div class="modal" id="modalBuscarCliente">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🔍 Buscar Cliente</h3>
+            <button class="modal-close" onclick="cerrarModal('modalBuscarCliente')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Buscar por DNI/RUC o Nombre</label>
+                    <input type="text" id="buscarClienteInput" placeholder="Escribir para buscar..." oninput="buscarClientes()">
+                </div>
+            </div>
+            <div id="listaClientes" style="max-height: 400px; overflow-y: auto;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL BUSCAR PRODUCTO -->
+<div class="modal" id="modalBuscarProducto">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🔍 Buscar Producto</h3>
+            <button class="modal-close" onclick="cerrarModal('modalBuscarProducto')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Buscar Producto</label>
+                    <input type="text" id="buscarProductoInput" placeholder="Código, nombre o categoría..." oninput="buscarProductos()">
+                </div>
+            </div>
+            <div class="product-grid" id="listaProductos"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================
+// DATOS GLOBALES
+// ============================================
+let clientes = [
+    {id: 1, nombre: 'CARLOS MEZA PAREDES', dni: '09813', ruc: '', telefono: '999888777', direccion: 'Av. Principal 123', email: 'carlos@email.com'},
+    {id: 2, nombre: 'MARÍA GARCÍA LÓPEZ', dni: '45678912', ruc: '20456789123', telefono: '987654321', direccion: 'Jr. Los Olivos 456', email: 'maria@email.com'},
+    {id: 3, nombre: 'JUAN PÉREZ SILVA', dni: '78945612', ruc: '', telefono: '965874123', direccion: 'Calle Las Flores 789', email: 'juan@email.com'},
+    {id: 4, nombre: 'ANA RODRÍGUEZ TORRES', dni: '32165498', ruc: '20321654987', telefono: '912345678', direccion: 'Av. Los Álamos 321', email: 'ana@email.com'}
+];
+
+let productos = [
+    {id: 1, codigo: 'L001', nombre: 'LUNA MONOFOCAL CR39', categoria: 'LUNAS', precio: 150, stock: 50, tipo_foco: 'MONOFOCAL', material: 'RESINAS'},
+    {id: 2, codigo: 'L002', nombre: 'LUNA BIFOCAL POLICARBONATO', categoria: 'LUNAS', precio: 280, stock: 30, tipo_foco: 'BIFOCAL', material: 'POLICARBONATO'},
+    {id: 3, codigo: 'L003', nombre: 'LUNA MULTIFOCAL CRISTAL', categoria: 'LUNAS', precio: 450, stock: 20, tipo_foco: 'MULTIFOCAL', material: 'CRISTALES'},
+    {id: 4, codigo: 'M001', nombre: 'MONTURA RAY-BAN AVIATOR', categoria: 'MONTURAS', precio: 380, stock: 25, marca: 'Ray-Ban'},
+    {id: 5, codigo: 'M002', nombre: 'MONTURA OAKLEY SPORT', categoria: 'MONTURAS', precio: 420, stock: 15, marca: 'Oakley'},
+    {id: 6, codigo: 'M003', nombre: 'MONTURA PRADA ELEGANCE', categoria: 'MONTURAS', precio: 650, stock: 10, marca: 'Prada'},
+    {id: 7, codigo: 'A001', nombre: 'KIT LIMPIEZA PREMIUM', categoria: 'ACCESORIOS', precio: 45, stock: 100},
+    {id: 8, codigo: 'A002', nombre: 'ESTUCHE RIGIDO DELUXE', categoria: 'ACCESORIOS', precio: 65, stock: 80}
+];
+
+let ventas = [];
+let ventaActual = {
+    documento: 'TICKET BLTA 1',
+    numero: 1,
+    cliente: null,
+    fecha: new Date(),
+    items: [],
+    vendedor: 'JONATHAN SEMINARIO',
+    tipo_pago: 'contado',
+    subtotal: 0,
+    descuento: 0,
+    total: 0
+};
+
+let menuActual = 'gestion';
+
+// ============================================
+// INICIALIZACIÓN
+// ============================================
+document.addEventListener('DOMContentLoaded', function() {
+    actualizarFecha();
+    cambiarMenu('gestion');
+    setInterval(actualizarFecha, 1000);
+});
+
+function actualizarFecha() {
+    const ahora = new Date();
+    document.getElementById('fechaActual').textContent =
+        ahora.toLocaleDateString('es-PE') + ' ' + ahora.toLocaleTimeString('es-PE');
+}
+
+// ============================================
+// CAMBIAR MENÚ
+// ============================================
+function cambiarMenu(menu) {
+    menuActual = menu;
+    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const toolbar = document.getElementById('toolbar');
+    const content = document.getElementById('mainContent');
+
+    const toolbars = {
+        gestion: `
+            <div class="tool-btn" onclick="mostrarVentaDirecta()"><div class="icon">🛒</div><div class="label">Venta Directa</div></div>
+            <div class="tool-btn" onclick="mostrarBuscarVentas()"><div class="icon">🔍</div><div class="label">Buscar Ventas</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">📄</div><div class="label">Facturación de Ventas</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">📋</div><div class="label">Proformas</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">📝</div><div class="label">Notas de Crédito</div></div>
+            <div class="tool-btn" onclick="mostrarGraduacion()"><div class="icon">👓</div><div class="label">Graduación</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">🔍</div><div class="label">Buscar Graduaciones</div></div>
+            <div class="tool-btn" onclick="mostrarClientes()"><div class="icon">👥</div><div class="label">Clientes</div></div>
+        `,
+        almacen: `
+            <div class="tool-btn" onclick="mostrarProductos()"><div class="icon">📦</div><div class="label">Productos</div></div>
+            <div class="tool-btn" onclick="mostrarKardex()"><div class="icon">📊</div><div class="label">Kardex</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">📥</div><div class="label">Entrada de Productos</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">📤</div><div class="label">Salida de Productos</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">⚠️</div><div class="label">Alertas de Stock</div></div>
+        `,
+        tesoreria: `
+            <div class="tool-btn" onclick="mostrarAperturaCaja()"><div class="icon">🔓</div><div class="label">Apertura</div></div>
+            <div class="tool-btn" onclick="mostrarCierreCaja()"><div class="icon">🔒</div><div class="label">Cierre</div></div>
+            <div class="tool-btn" onclick="mostrarMovimientos()"><div class="icon">💰</div><div class="label">Movimientos</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">💵</div><div class="label">Pago a Proveedores</div></div>
+        `,
+        reportes: `
+            <div class="tool-btn" onclick="mostrarReporteVentas()"><div class="icon">📊</div><div class="label">Reporte de Ventas</div></div>
+            <div class="tool-btn" onclick="mostrarReporteProductos()"><div class="icon">📈</div><div class="label">Productos Más Vendidos</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">💹</div><div class="label">Margen de Contribución</div></div>
+        `,
+        configuracion: `
+            <div class="tool-btn" onclick="mostrarConfiguracion()"><div class="icon">⚙️</div><div class="label">Sistema</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">📧</div><div class="label">SMTP</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">🖨️</div><div class="label">Impresoras</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">👤</div><div class="label">Usuarios</div></div>
+            <div class="tool-btn" onclick="alert('Módulo en desarrollo')"><div class="icon">💬</div><div class="label">WhatsApp</div></div>
+        `
+    };
+
+    toolbar.innerHTML = toolbars[menu] || toolbars.gestion;
+
+    // Cargar vista por defecto
+    if (menu === 'gestion') mostrarVentaDirecta();
+    else if (menu === 'almacen') mostrarProductos();
+    else if (menu === 'tesoreria') mostrarAperturaCaja();
+    else if (menu === 'reportes') mostrarReporteVentas();
+    else if (menu === 'configuracion') mostrarConfiguracion();
+}
+
+// ============================================
+// VENTA DIRECTA
+// ============================================
+function mostrarVentaDirecta() {
+    const content = document.getElementById('mainContent');
+    content.innerHTML = `
+        <div class="tabs">
+            <div class="tab active">Atención al Cliente | Optometría | Datos | Caja</div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">📄 Venta Directa</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Documento</label>
+                    <select id="ventaDocumento">
+                        <option>TICKET BLTA 1</option>
+                        <option>BOLETA ELECTRÓNICA</option>
+                        <option>FACTURA ELECTRÓNICA</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Número</label>
+                    <input type="text" id="ventaNumero" value="00016" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Cliente</label>
+                    <input type="text" id="ventaCliente" placeholder="Seleccione un cliente" readonly>
+                    <button class="search-btn" onclick="abrirModal('modalBuscarCliente')" style="margin-top: 5px;">🔍 Buscar Cliente</button>
+                </div>
+                <div class="form-group">
+                    <label>RUC/DNI</label>
+                    <input type="text" id="ventaRucDni" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Fecha</label>
+                    <input type="date" id="ventaFecha" value="${new Date().toISOString().split('T')[0]}">
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <span>📦 Productos / Monturas</span>
+                        <button class="btn btn-success btn-sm" onclick="abrirModal('modalBuscarProducto')" style="margin-left: auto; padding: 5px 15px;">➕ Agregar Producto</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Producto</label>
+                        <input type="text" id="productoSeleccionado" placeholder="Seleccione un producto..." readonly>
+                    </div>
+
+                    <table class="table" id="tablaItems">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descripción</th>
+                                <th>Cant</th>
+                                <th>P.Venta</th>
+                                <th>%Dcto</th>
+                                <th>Importe</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ventaItems">
+                            <tr><td colspan="7" style="text-align:center; color: #999;">No hay productos agregados</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="form-row" style="margin-top: 20px;">
+                        <div class="form-group">
+                            <label>Vendedor</label>
+                            <select id="ventaVendedor">
+                                <option>JONATHAN SEMINARIO</option>
+                                <option>CARLOS MEZA</option>
+                                <option>MARÍA GARCÍA</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha y Hora de Entrega</label>
+                            <input type="datetime-local" id="ventaEntrega" value="${new Date().toISOString().slice(0,16)}">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo de Pago</label>
+                            <div class="checkbox">
+                                <input type="radio" name="tipoPago" value="contado" checked> Al Contado
+                            </div>
+                            <div class="checkbox">
+                                <input type="radio" name="tipoPago" value="credito"> A Crédito
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Observaciones</label>
+                            <textarea id="ventaObservaciones" rows="3" placeholder="Ninguna"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="side-panel">
+                    <div class="side-panel-section">
+                        <h4>Tipo de Foco</h4>
+                        <div class="option-btn" onclick="toggleOption(this)">
+                            <span>MONOFOCAL</span>
+                            <span class="badge badge-success">+S/0</span>
+                        </div>
+                        <div class="option-btn" onclick="toggleOption(this)">
+                            <span>BIFOCAL</span>
+                            <span class="badge badge-success">+S/0</span>
+                        </div>
+                        <div class="option-btn" onclick="toggleOption(this)">
+                            <span>MULTIFOCAL</span>
+                            <span class="badge badge-success">+S/0</span>
+                        </div>
+                    </div>
+
+                    <div class="side-panel-section">
+                        <h4>Material</h4>
+                        <div class="option-btn active" onclick="toggleOption(this)">
+                            <span>RESINAS</span>
+                            <span class="badge badge-success">+S/0</span>
+                        </div>
+                        <div class="option-btn" onclick="toggleOption(this)">
+                            <span>CRISTALES</span>
+                            <span class="badge badge-success">+S/25</span>
+                        </div>
+                        <div class="option-btn" onclick="toggleOption(this)">
+                            <span>POLICARBONATO</span>
+                            <span class="badge badge-success">+S/50</span>
+                        </div>
+                        <div class="option-btn" onclick="toggleOption(this)">
+                            <span>RUTHERX</span>
+                            <span class="badge badge-success">+S/80</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="total-box" style="margin-top: 20px;">
+                    <div class="label">Total</div>
+                    <div class="value" id="ventaTotal">S/ 0.00</div>
+                    <div style="margin-top: 10px; font-size: 14px;">
+                        <div>Descuento: S/ <span id="ventaDescuentoTotal">0.00</span></div>
+                        <div style="font-size: 18px; font-weight: 700; margin-top: 5px;">Total Final: S/ <span id="ventaTotalFinal">0.00</span></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn btn-warning" onclick="guardarVenta()" style="flex: 1;">💾 Guardar</button>
+                    <button class="btn btn-danger" onclick="cancelarVenta()" style="flex: 1;">❌ Salir</button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// ============================================
+// BUSCAR CLIENTE
+// ============================================
+function abrirModal(modalId) {
+    document.getElementById(modalId).classList.add('show');
+    if (modalId === 'modalBuscarCliente') {
+        buscarClientes();
+    } else if (modalId === 'modalBuscarProducto') {
+        buscarProductos();
+    }
+}
+
+function cerrarModal(modalId) {
+    document.getElementById(modalId).classList.remove('show');
+}
+
+function buscarClientes() {
+    const input = document.getElementById('buscarClienteInput').value.toLowerCase();
+    const lista = document.getElementById('listaClientes');
+
+    const filtrados = clientes.filter(c =>
+        c.nombre.toLowerCase().includes(input) ||
+        c.dni.includes(input) ||
+        c.ruc.includes(input)
+    );
+
+    lista.innerHTML = filtrados.map(c => `
+        <div class="product-card" onclick="seleccionarCliente(${c.id})">
+            <h4>${c.nombre}</h4>
+            <p style="font-size: 12px; color: #666;">DNI/RUC: ${c.dni || c.ruc} | Tel: ${c.telefono}</p>
+            <p style="font-size: 11px; color: #999;">${c.direccion}</p>
+        </div>
+    `).join('');
+}
+
+function seleccionarCliente(id) {
+    const cliente = clientes.find(c => c.id === id);
+    ventaActual.cliente = cliente;
+    document.getElementById('ventaCliente').value = cliente.nombre;
+    document.getElementById('ventaRucDni').value = cliente.dni || cliente.ruc;
+    cerrarModal('modalBuscarCliente');
+}
+
+// ============================================
+// BUSCAR PRODUCTO
+// ============================================
+function buscarProductos() {
+    const input = document.getElementById('buscarProductoInput').value.toLowerCase();
+    const lista = document.getElementById('listaProductos');
+
+    const filtrados = productos.filter(p =>
+        p.nombre.toLowerCase().includes(input) ||
+        p.codigo.toLowerCase().includes(input) ||
+        p.categoria.toLowerCase().includes(input)
+    );
+
+    lista.innerHTML = filtrados.map(p => `
+        <div class="product-card" onclick="agregarProductoVenta(${p.id})">
+            <h4 style="font-size: 14px; margin-bottom: 8px;">${p.nombre}</h4>
+            <p style="font-size: 12px; color: #666;">Código: ${p.codigo}</p>
+            <p style="font-size: 18px; color: var(--primary); font-weight: 700; margin: 8px 0;">S/ ${p.precio.toFixed(2)}</p>
+            <span class="badge ${p.stock > 10 ? 'badge-success' : 'badge-danger'}">Stock: ${p.stock}</span>
+        </div>
+    `).join('');
+}
+
+function agregarProductoVenta(id) {
+    const producto = productos.find(p => p.id === id);
+
+    const itemExistente = ventaActual.items.find(i => i.producto_id === id);
+    if (itemExistente) {
+        itemExistente.cantidad++;
+        itemExistente.importe = itemExistente.cantidad * itemExistente.precio;
+    } else {
+        ventaActual.items.push({
+            producto_id: id,
+            codigo: producto.codigo,
+            descripcion: producto.nombre,
+            cantidad: 1,
+            precio: producto.precio,
+            descuento: 0,
+            importe: producto.precio
+        });
+    }
+
+    actualizarTablaVenta();
+    cerrarModal('modalBuscarProducto');
+}
+
+function actualizarTablaVenta() {
+    const tbody = document.getElementById('ventaItems');
+
+    if (ventaActual.items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: #999;">No hay productos agregados</td></tr>';
+        document.getElementById('ventaTotal').textContent = 'S/ 0.00';
+        document.getElementById('ventaTotalFinal').textContent = '0.00';
+        return;
+    }
+
+    tbody.innerHTML = ventaActual.items.map((item, index) => `
+        <tr>
+            <td>${item.codigo}</td>
+            <td>${item.descripcion}</td>
+            <td><input type="number" value="${item.cantidad}" min="1" style="width: 60px;" onchange="actualizarCantidad(${index}, this.value)"></td>
+            <td>S/ ${item.precio.toFixed(2)}</td>
+            <td><input type="number" value="${item.descuento}" min="0" max="100" style="width: 60px;" onchange="actualizarDescuento(${index}, this.value)">%</td>
+            <td>S/ ${item.importe.toFixed(2)}</td>
+            <td><button class="btn-danger" onclick="eliminarItem(${index})" style="padding: 5px 10px; font-size: 11px;">❌</button></td>
+        </tr>
+    `).join('');
+
+    calcularTotales();
+}
+
+function actualizarCantidad(index, cantidad) {
+    ventaActual.items[index].cantidad = parseInt(cantidad);
+    ventaActual.items[index].importe = ventaActual.items[index].cantidad * ventaActual.items[index].precio;
+    actualizarTablaVenta();
+}
+
+function actualizarDescuento(index, descuento) {
+    ventaActual.items[index].descuento = parseFloat(descuento);
+    const subtotal = ventaActual.items[index].cantidad * ventaActual.items[index].precio;
+    const descuentoMonto = subtotal * (descuento / 100);
+    ventaActual.items[index].importe = subtotal - descuentoMonto;
+    actualizarTablaVenta();
+}
+
+function eliminarItem(index) {
+    ventaActual.items.splice(index, 1);
+    actualizarTablaVenta();
+}
+
+function calcularTotales() {
+    ventaActual.subtotal = ventaActual.items.reduce((sum, item) => sum + (item.cantidad * item.precio), 0);
+    ventaActual.descuento = ventaActual.items.reduce((sum, item) => {
+        return sum + (item.cantidad * item.precio * (item.descuento / 100));
+    }, 0);
+    ventaActual.total = ventaActual.subtotal - ventaActual.descuento;
+
+    document.getElementById('ventaTotal').textContent = `S/ ${ventaActual.subtotal.toFixed(2)}`;
+    document.getElementById('ventaDescuentoTotal').textContent = ventaActual.descuento.toFixed(2);
+    document.getElementById('ventaTotalFinal').textContent = ventaActual.total.toFixed(2);
+}
+
+function toggleOption(btn) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function guardarVenta() {
+    if (!ventaActual.cliente) {
+        alert('⚠️ Debe seleccionar un cliente');
+        return;
+    }
+    if (ventaActual.items.length === 0) {
+        alert('⚠️ Debe agregar al menos un producto');
+        return;
+    }
+
+    ventaActual.id = ventas.length + 1;
+    ventaActual.fecha = new Date();
+    ventas.push({...ventaActual});
+
+    // Reducir stock
+    ventaActual.items.forEach(item => {
+        const producto = productos.find(p => p.id === item.producto_id);
+        if (producto) producto.stock -= item.cantidad;
+    });
+
+    alert(`✅ Venta registrada exitosamente!\n\nCliente: ${ventaActual.cliente.nombre}\nTotal: S/ ${ventaActual.total.toFixed(2)}\nProductos: ${ventaActual.items.length}`);
+
+    // Reiniciar venta
+    ventaActual = {
+        documento: 'TICKET BLTA 1',
+        numero: ventas.length + 1,
+        cliente: null,
+        fecha: new Date(),
+        items: [],
+        vendedor: 'JONATHAN SEMINARIO',
+        tipo_pago: 'contado',
+        subtotal: 0,
+        descuento: 0,
+        total: 0
+    };
+
+    mostrarVentaDirecta();
+}
+
+function cancelarVenta() {
+    if (confirm('¿Está seguro de cancelar la venta actual?')) {
+        mostrarVentaDirecta();
+    }
+}
+
+// ============================================
+// CLIENTES
+// ============================================
+function mostrarClientes() {
+    const content = document.getElementById('mainContent');
+    content.innerHTML = `
+        <div class="panel">
+            <div class="panel-header">
+                <span>👥 Gestión de Clientes</span>
+                <button class="btn btn-success" onclick="nuevoCliente()" style="margin-left: auto; padding: 8px 15px;">➕ Nuevo Cliente</button>
+            </div>
+
+            <div class="form-row" style="margin-bottom: 20px;">
+                <div class="form-group">
+                    <input type="text" placeholder="🔍 Buscar por nombre, DNI o RUC..." id="buscarClienteMain" oninput="filtrarClientesMain()">
+                </div>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>DNI/RUC</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Dirección</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaClientesMain">
+                    ${clientes.map(c => `
+                        <tr>
+                            <td>${c.id}</td>
+                            <td>${c.nombre}</td>
+                            <td>${c.dni || c.ruc}</td>
+                            <td>${c.telefono}</td>
+                            <td>${c.email}</td>
+                            <td>${c.direccion}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="editarCliente(${c.id})" style="padding: 5px 10px; font-size: 11px;">✏️ Editar</button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+// ============================================
+// PRODUCTOS
+// ============================================
+function mostrarProductos() {
+    const content = document.getElementById('mainContent');
+    content.innerHTML = `
+        <div class="panel">
+            <div class="panel-header">
+                <span>📦 Gestión de Productos</span>
+                <button class="btn btn-success" onclick="nuevoProducto()" style="margin-left: auto; padding: 8px 15px;">➕ Nuevo Producto</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value">${productos.length}</div>
+                    <div class="stat-label">Total Productos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value">${productos.reduce((sum, p) => sum + p.stock, 0)}</div>
+                    <div class="stat-label">Stock Total</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-value">${productos.filter(p => p.stock < 20).length}</div>
+                    <div class="stat-label">Stock Bajo</div>
+                </div>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${productos.map(p => `
+                        <tr>
+                            <td>${p.codigo}</td>
+                            <td>${p.nombre}</td>
+                            <td>${p.categoria}</td>
+                            <td>S/ ${p.precio.toFixed(2)}</td>
+                            <td>${p.stock}</td>
+                            <td><span class="badge ${p.stock > 10 ? 'badge-success' : 'badge-danger'}">${p.stock > 10 ? 'Stock OK' : 'Stock Bajo'}</span></td>
+                            <td>
+                                <button class="btn btn-primary" onclick="editarProducto(${p.id})" style="padding: 5px 10px; font-size: 11px;">✏️ Editar</button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+// ============================================
+// REPORTES
+// ============================================
+function mostrarReporteVentas() {
+    const content = document.getElementById('mainContent');
+    const totalVentas = ventas.reduce((sum, v) => sum + v.total, 0);
+
+    content.innerHTML = `
+        <div class="panel">
+            <div class="panel-header">📊 Reporte de Ventas</div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🛒</div>
+                    <div class="stat-value">${ventas.length}</div>
+                    <div class="stat-label">Total Ventas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value">S/ ${totalVentas.toFixed(2)}</div>
+                    <div class="stat-label">Ingresos Totales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-value">S/ ${ventas.length > 0 ? (totalVentas / ventas.length).toFixed(2) : '0.00'}</div>
+                    <div class="stat-label">Ticket Promedio</div>
+                </div>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nº Venta</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Vendedor</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${ventas.length === 0 ?
+                        '<tr><td colspan="7" style="text-align:center; color: #999;">No hay ventas registradas</td></tr>' :
+                        ventas.map(v => `
+                            <tr>
+                                <td>#${v.id}</td>
+                                <td>${new Date(v.fecha).toLocaleDateString('es-PE')}</td>
+                                <td>${v.cliente.nombre}</td>
+                                <td>${v.vendedor}</td>
+                                <td>${v.items.length}</td>
+                                <td>S/ ${v.total.toFixed(2)}</td>
+                                <td><span class="badge badge-success">Pagado</span></td>
+                            </tr>
+                        `).join('')
+                    }
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+// ============================================
+// CAJA
+// ============================================
+function mostrarAperturaCaja() {
+    const content = document.getElementById('mainContent');
+    content.innerHTML = `
+        <div class="panel">
+            <div class="panel-header">🔓 Apertura de Caja</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Caja</label>
+                    <select>
+                        <option>CAJA CHICA</option>
+                        <option>CAJA PRINCIPAL</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fecha de Apertura</label>
+                    <input type="date" value="${new Date().toISOString().split('T')[0]}">
+                </div>
+                <div class="form-group">
+                    <label>Monto Inicial (S/)</label>
+                    <input type="number" value="500.00" step="0.01">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Observaciones</label>
+                <textarea rows="3" placeholder="Ninguna observación"></textarea>
+            </div>
+
+            <button class="btn btn-success" onclick="alert('✅ Caja abierta exitosamente')">🔓 Abrir Caja</button>
+        </div>
+    `;
+}
+
+function mostrarCierreCaja() {
+    alert('Módulo de Cierre de Caja en desarrollo');
+}
+
+function mostrarMovimientos() {
+    alert('Módulo de Movimientos en desarrollo');
+}
+
+// ============================================
+// CONFIGURACIÓN
+// ============================================
+function mostrarConfiguracion() {
+    const content = document.getElementById('mainContent');
+    content.innerHTML = `
+        <div class="panel">
+            <div class="panel-header">⚙️ Configuración del Sistema</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nombre Comercial</label>
+                    <input type="text" value="ÓPTICA ABJ COMERCIAL">
+                </div>
+                <div class="form-group">
+                    <label>RUC</label>
+                    <input type="text" value="20123456789">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Dirección</label>
+                    <input type="text" value="AV. GUARDIA CIVIL 554 - SAN ISIDRO">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="text" value="(01) 123-4567">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" value="ventas@opticaabj.com">
+                </div>
+                <div class="form-group">
+                    <label>IGV (%)</label>
+                    <input type="number" value="18" step="0.01">
+                </div>
+            </div>
+
+            <button class="btn btn-primary">💾 Guardar Configuración</button>
+        </div>
+    `;
+}
+
+// Otras funciones placeholder
+function mostrarBuscarVentas() { alert('Módulo en desarrollo'); }
+function mostrarGraduacion() { alert('Módulo en desarrollo'); }
+function mostrarKardex() { alert('Módulo en desarrollo'); }
+function mostrarReporteProductos() { alert('Módulo en desarrollo'); }
+function nuevoCliente() { alert('Formulario de nuevo cliente en desarrollo'); }
+function editarCliente(id) { alert('Editar cliente #' + id + ' en desarrollo'); }
+function nuevoProducto() { alert('Formulario de nuevo producto en desarrollo'); }
+function editarProducto(id) { alert('Editar producto #' + id + ' en desarrollo'); }
+function filtrarClientesMain() {
+    const input = document.getElementById('buscarClienteMain').value.toLowerCase();
+    const tbody = document.getElementById('tablaClientesMain');
+    const filtrados = clientes.filter(c =>
+        c.nombre.toLowerCase().includes(input) ||
+        c.dni.includes(input) ||
+        c.ruc.includes(input)
+    );
+    tbody.innerHTML = filtrados.map(c => `
+        <tr>
+            <td>${c.id}</td>
+            <td>${c.nombre}</td>
+            <td>${c.dni || c.ruc}</td>
+            <td>${c.telefono}</td>
+            <td>${c.email}</td>
+            <td>${c.direccion}</td>
+            <td>
+                <button class="btn btn-primary" onclick="editarCliente(${c.id})" style="padding: 5px 10px; font-size: 11px;">✏️ Editar</button>
+            </td>
+        </tr>
+    `).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # BASE DE DATOS MySQL
+  # ============================================
+  mysql:
+    image: mysql:8.0
+    container_name: opticas_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-opticas2025}
+      MYSQL_DATABASE: ${DB_NAME:-opticas_db}
+      MYSQL_USER: ${DB_USER:-opticas_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-opticas_password}
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d:ro
+      - ./backups:/backups
+    networks:
+      - opticas_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # ============================================
+  # BACKEND - API Node.js
+  # ============================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: opticas_backend
+    restart: always
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${BACKEND_PORT:-3000}
+
+      # Base de Datos
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-opticas_user}
+      DB_PASSWORD: ${DB_PASSWORD:-opticas_password}
+      DB_NAME: ${DB_NAME:-opticas_db}
+
+      # JWT
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-in-production}
+      JWT_EXPIRATION: 24h
+
+      # Encriptación
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-your-encryption-key-32-chars-min}
+
+      # Backups
+      BACKUP_DIR: /app/backups
+      BACKUP_SCHEDULE: ${BACKUP_SCHEDULE:-0 2 * * *}
+      MAX_BACKUPS: ${MAX_BACKUPS:-30}
+
+      # SMTP
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+
+      # WhatsApp
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backups:/app/backups
+      - ./backend/logs:/app/logs
+    networks:
+      - opticas_network
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================
+  # FRONTEND - React Application
+  # ============================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_URL: ${REACT_APP_API_URL:-http://localhost:3000/api}
+    container_name: opticas_frontend
+    restart: always
+    ports:
+      - "${FRONTEND_PORT:-3001}:80"
+    networks:
+      - opticas_network
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================
+  # NGINX - Reverse Proxy (Opcional)
+  # ============================================
+  nginx:
+    image: nginx:alpine
+    container_name: opticas_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./frontend/build:/usr/share/nginx/html:ro
+    networks:
+      - opticas_network
+    depends_on:
+      - backend
+      - frontend
+    profiles:
+      - production
+
+  # ============================================
+  # CRON - Tareas Programadas
+  # ============================================
+  cron:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.cron
+    container_name: opticas_cron
+    restart: always
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-opticas_user}
+      DB_PASSWORD: ${DB_PASSWORD:-opticas_password}
+      DB_NAME: ${DB_NAME:-opticas_db}
+      BACKUP_DIR: /app/backups
+    volumes:
+      - ./backups:/app/backups
+    networks:
+      - opticas_network
+    depends_on:
+      - mysql
+      - backend
+    profiles:
+      - production
+
+# ============================================
+# VOLUMES
+# ============================================
+volumes:
+  mysql_data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./data/mysql
+      o: bind
+
+# ============================================
+# NETWORKS
+# ============================================
+networks:
+  opticas_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión - Óptica</title>
+
+    <!-- Estilos externos -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ============================================
+         CONTENEDOR PRINCIPAL
+         ============================================ -->
+    <div class="container">
+
+        <!-- ============================================
+             HEADER
+             ============================================ -->
+        <header class="header">
+            <div class="logo-section">
+                <div class="logo">👓</div>
+                <div class="header-title">
+                    <h1>Óptica Vision</h1>
+                    <p>Sistema de Gestión Empresarial</p>
+                </div>
+            </div>
+            <div class="user-section">
+                <div class="user-avatar">AD</div>
+                <button class="btn btn-primary" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <!-- ============================================
+             ESTADÍSTICAS
+             ============================================ -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">💰</div>
+                <div class="stat-value" id="ventasHoy">S/ 0</div>
+                <div class="stat-label">Ventas Hoy</div>
+                <span class="stat-change positive">↑ 12.5%</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">📦</div>
+                <div class="stat-value" id="productos">0</div>
+                <div class="stat-label">Productos en Stock</div>
+                <span class="stat-change positive">↑ 5.2%</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">👥</div>
+                <div class="stat-value" id="clientes">0</div>
+                <div class="stat-label">Clientes Activos</div>
+                <span class="stat-change positive">↑ 8.1%</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">⚠️</div>
+                <div class="stat-value" id="alertas">0</div>
+                <div class="stat-label">Alertas de Stock</div>
+                <span class="stat-change negative">↓ 2.3%</span>
+            </div>
+        </section>
+
+        <!-- ============================================
+             GRID PRINCIPAL
+             ============================================ -->
+        <div class="main-grid">
+
+            <!-- ============================================
+                 SECCIÓN DE PRODUCTOS
+                 ============================================ -->
+            <section class="products-section">
+                <div class="section-header">
+                    <h2>🛍️ Productos Destacados</h2>
+                    <div class="search-box">
+                        <span>🔍</span>
+                        <input type="text" placeholder="Buscar productos..." id="searchInput" oninput="buscarProductos()">
+                    </div>
+                </div>
+
+                <div class="products-grid" id="productsGrid">
+                    <!-- Los productos se cargan dinámicamente con JavaScript -->
+                </div>
+            </section>
+
+            <!-- ============================================
+                 SIDEBAR (ACCIONES Y ALERTAS)
+                 ============================================ -->
+            <aside class="sidebar">
+
+                <!-- Acciones Rápidas -->
+                <div class="quick-actions">
+                    <div class="section-header">
+                        <h2>⚡ Acciones Rápidas</h2>
+                    </div>
+
+                    <button class="action-btn" onclick="abrirModal('nuevaVenta')">
+                        <div class="icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">🛒</div>
+                        <span>Nueva Venta</span>
+                    </button>
+
+                    <button class="action-btn" onclick="abrirModal('nuevoProducto')">
+                        <div class="icon" style="background: rgba(16, 185, 129, 0.1); color: var(--secondary);">📦</div>
+                        <span>Agregar Producto</span>
+                    </button>
+
+                    <button class="action-btn" onclick="abrirCaja()">
+                        <div class="icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">💰</div>
+                        <span>Abrir Caja</span>
+                    </button>
+
+                    <button class="action-btn" onclick="verReportes()">
+                        <div class="icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">📊</div>
+                        <span>Ver Reportes</span>
+                    </button>
+
+                    <button class="action-btn" onclick="gestionarInventario()">
+                        <div class="icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">📋</div>
+                        <span>Gestionar Inventario</span>
+                    </button>
+                </div>
+
+                <!-- Alertas -->
+                <div class="alerts-section">
+                    <div class="section-header">
+                        <h2>🔔 Alertas</h2>
+                    </div>
+
+                    <div id="alertasContainer">
+                        <!-- Las alertas se cargan dinámicamente -->
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+
+    </div>
+
+    <!-- ============================================
+         MODAL (FORMULARIOS)
+         ============================================ -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Título del Modal</h3>
+                <button class="close-btn" onclick="cerrarModal()">✕</button>
+            </div>
+            <div id="modalBody">
+                <!-- El contenido se carga dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript externo -->
+    <script src="script.js"></script>
+</body>
+</html>
